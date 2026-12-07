@@ -275,15 +275,49 @@
       left: 50%;
       width: 120%;
       height: 66%;
-      transform: translateX(-50%) rotate(10deg);
+      transform: translateX(-50%) rotate(-4deg);
+      transform-origin: 50% 100%;
       border-radius: 80% 28% 66% 53%;
-      background: #ffdb83;
-      box-shadow: 0 0 .38rem #ffbb63;
+      background: radial-gradient(ellipse at 50% 75%, #fff8cf 0 18%, #ffda77 40%, #ffa336 70%, #f56b32 100%);
+      box-shadow: 0 0 .3rem #ffcf77, 0 0 .65rem #ff9c495e;
+      animation: flame-flicker var(--flame-duration, .9s) ease-in-out var(--flame-delay, 0s) infinite;
+      animation-play-state: paused;
     }
 
-    .candle:nth-last-child(3) { --candle-left: 32%; }
-    .candle:nth-last-child(2) { --candle-left: 47%; --candle-height: 28%; }
-    .candle:last-child { --candle-left: 62%; }
+    .candle::after {
+      content: '';
+      position: absolute;
+      bottom: 106%;
+      left: 50%;
+      width: 49%;
+      height: 35%;
+      border-radius: 75% 35% 65% 50%;
+      background: #fff9da;
+      transform: translateX(-50%);
+      transform-origin: 50% 100%;
+      animation: flame-core var(--flame-duration, .9s) ease-in-out var(--flame-delay, 0s) infinite;
+      animation-play-state: paused;
+    }
+
+    .scene[data-open] .candle::before, .scene[data-open] .candle::after,
+    dialog[open] .candle::before, dialog[open] .candle::after { animation-play-state: running; }
+
+    @keyframes flame-flicker {
+      0%, 100% { transform: translateX(-50%) rotate(-4deg) scale(.95, 1.03); opacity: .94; }
+      23% { transform: translateX(-50%) rotate(7deg) scale(.87, 1.14); opacity: 1; }
+      47% { transform: translateX(-50%) rotate(-8deg) scale(1.06, .92); opacity: .88; }
+      73% { transform: translateX(-50%) rotate(3deg) scale(.92, 1.1); opacity: 1; }
+    }
+
+    @keyframes flame-core {
+      0%, 100% { transform: translateX(-50%) rotate(2deg) scale(.92, .94); }
+      38% { transform: translateX(-50%) rotate(-5deg) scale(.8, 1.14); }
+      72% { transform: translateX(-50%) rotate(5deg) scale(1.04, .89); }
+    }
+
+    .candle:nth-last-child(3) { --candle-left: 32%; --flame-duration: .91s; --flame-delay: -.23s; }
+    .candle:nth-last-child(2) { --candle-left: 47%; --candle-height: 28%; --flame-duration: 1.13s; --flame-delay: -.68s; }
+    .candle:last-child { --candle-left: 62%; --flame-duration: .79s; --flame-delay: -.41s; }
 
     .envelope {
       position: absolute;
@@ -447,6 +481,12 @@
     .letter-top .cake-art { --cake-size: clamp(4.2rem, 10vw, 4.9rem); }
     .letter-top h2 { margin: 0; font-size: clamp(1.6rem, 5.6vw, 2.6rem); font-weight: 400; line-height: 1.12; text-wrap: balance; }
     .party-mascot { display: block; width: clamp(5.3rem, 14vw, 7.1rem); height: auto; filter: drop-shadow(0 .18rem .35rem #3f0d2277); }
+    dialog[open] .party-mascot { transform-origin: 50% 92%; animation: bear-sway 3.2s ease-in-out infinite; }
+
+    @keyframes bear-sway {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-.22rem) rotate(6deg); }
+    }
     .letter-top form { position: absolute; top: .62rem; right: .62rem; margin: 0; }
 
     .close-letter {
@@ -480,53 +520,12 @@
     .memory { margin: 0; min-width: 0; }
     .portrait { margin: .28rem; padding: .56rem; transform: rotate(1.45deg); border: 1px solid #eddbc4; background: #fffdf4; box-shadow: 0 .5rem 1.3rem #69403733; }
     .portrait img { display: block; width: 100%; height: auto; }
-    .portrait figcaption { padding: .45rem 0 .16rem; color: var(--wine); text-align: center; font-style: italic; }
-    .photo-controls { display: grid; justify-items: center; gap: .6rem; margin-top: 1rem; text-align: center; }
-    .photo-picker { color: var(--wine); background: #fff9ed; box-shadow: none; }
-    .photo-picker:hover { background: #f2decc; }
-    .photo-picker:disabled { cursor: wait; opacity: .65; }
-    .photo-status { margin: 0; color: #75535a; font: .85rem/1.45 var(--text); }
+    dialog[open] .portrait { animation: portrait-float 5.6s ease-in-out infinite; }
 
-    .photo-space {
-      position: relative;
-      display: grid;
-      place-items: center;
-      width: 100%;
-      min-height: 10rem;
-      aspect-ratio: 4 / 5;
-      max-height: 17.5rem;
-      border: 1px dashed #ceac91;
-      color: #a27065;
-      background:
-        radial-gradient(circle at 24% 26%, #dfb58c 0 1.5px, transparent 2px),
-        radial-gradient(circle at 73% 21%, #daa19f 0 2px, transparent 2.5px),
-        radial-gradient(circle at 81% 66%, #dfb58c 0 1.8px, transparent 2.3px),
-        radial-gradient(circle at 18% 71%, #daa19f 0 1.5px, transparent 2px),
-        radial-gradient(ellipse, #fff8e8, #f2decc);
+    @keyframes portrait-float {
+      0%, 100% { transform: translateY(0) rotate(1.45deg); }
+      50% { transform: translateY(-.42rem) rotate(-.7deg); }
     }
-
-    .camera-mark {
-      position: relative;
-      display: grid;
-      place-items: center;
-      width: 3.15rem;
-      height: 2.25rem;
-      border: 2px solid currentColor;
-      border-radius: .34rem;
-    }
-
-    .camera-mark::before {
-      content: '';
-      position: absolute;
-      top: -.37rem;
-      left: .53rem;
-      width: .86rem;
-      height: .38rem;
-      border-radius: .16rem .16rem 0 0;
-      background: currentColor;
-    }
-
-    .camera-mark::after { content: ''; width: 1.18rem; height: 1.18rem; border: 2px solid currentColor; border-radius: 50%; }
 
     .letter-footer { display: grid; justify-items: center; gap: .7rem; padding: 0 1rem 1.32rem; }
     .letter-footer form { margin: 0; }
@@ -596,15 +595,8 @@
 
       <div class="memory">
         <figure class="portrait">
-          <img id="portrait" src="img/retrato.png" alt="Nuestra foto." hidden>
-          <div class="photo-space" id="photo-space" aria-hidden="true"><span class="camera-mark"></span></div>
-          <figcaption>Nuestra foto</figcaption>
+          <img id="portrait" src="img/retrato.png" alt="Fotografía de recuerdo.">
         </figure>
-        <div class="photo-controls">
-          <input id="photo-upload" type="file" accept="image/*" aria-label="Elegir nuestra foto" hidden>
-          <button class="action photo-picker" id="choose-photo" type="button">Añadir foto</button>
-          <p class="photo-status" id="photo-status" role="status">Si cambias la foto, se guarda solo en este navegador.</p>
-        </div>
       </div>
     </div>
 
@@ -620,94 +612,12 @@
     const envelope = document.getElementById('envelope');
     const letterHint = document.getElementById('letter-hint');
     const letter = document.getElementById('letter');
-    const portrait = document.getElementById('portrait');
-    const photoSpace = document.getElementById('photo-space');
-    const photoUpload = document.getElementById('photo-upload');
-    const choosePhoto = document.getElementById('choose-photo');
-    const photoStatus = document.getElementById('photo-status');
-    const photoStorageKey = 'birthday-hilda-photo-retrato-v1';
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const defaultPitch = -23;
     const defaultYaw = -24;
     let pitch = defaultPitch;
     let yaw = defaultYaw;
     let drag = null;
-
-    function updatePortrait() {
-      const loaded = portrait.complete && portrait.naturalWidth > 0;
-      portrait.hidden = !loaded;
-      photoSpace.hidden = loaded;
-      choosePhoto.textContent = loaded ? 'Cambiar foto' : 'Añadir foto';
-    }
-
-    portrait.addEventListener('load', updatePortrait);
-    portrait.addEventListener('error', updatePortrait);
-    try {
-      const savedPhoto = localStorage.getItem(photoStorageKey);
-      if (savedPhoto?.startsWith('data:image/')) portrait.src = savedPhoto;
-    } catch {
-      // Choosing a photo still works when browser storage is unavailable.
-    }
-    updatePortrait();
-
-    choosePhoto.addEventListener('click', () => photoUpload.click());
-
-    function preparePhoto(file) {
-      return new Promise((resolve, reject) => {
-        const image = new Image();
-        const objectUrl = URL.createObjectURL(file);
-        image.onload = () => {
-          try {
-            const scale = Math.min(1, 1200 / Math.max(image.naturalWidth, image.naturalHeight));
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-            canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-            const context = canvas.getContext('2d');
-            if (!context) throw new Error('No se pudo preparar la foto.');
-            context.fillStyle = '#fffdf4';
-            context.fillRect(0, 0, canvas.width, canvas.height);
-            context.drawImage(image, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', .86));
-          } catch (error) {
-            reject(error);
-          } finally {
-            URL.revokeObjectURL(objectUrl);
-          }
-        };
-        image.onerror = () => {
-          URL.revokeObjectURL(objectUrl);
-          reject(new Error('No se pudo abrir la imagen.'));
-        };
-        image.src = objectUrl;
-      });
-    }
-
-    photoUpload.addEventListener('change', async () => {
-      const file = photoUpload.files?.[0];
-      if (!file) return;
-      if (file.type && !file.type.startsWith('image/')) {
-        photoStatus.textContent = 'Elige una imagen JPG, PNG o WebP.';
-        photoUpload.value = '';
-        return;
-      }
-      choosePhoto.disabled = true;
-      photoStatus.textContent = 'Cargando tu foto…';
-      try {
-        const photo = await preparePhoto(file);
-        portrait.src = photo;
-        try {
-          localStorage.setItem(photoStorageKey, photo);
-          photoStatus.textContent = 'Foto guardada solo en este navegador.';
-        } catch {
-          photoStatus.textContent = 'La foto se muestra ahora, pero este navegador no pudo guardarla.';
-        }
-      } catch {
-        photoStatus.textContent = 'No pude abrir esa imagen. Prueba con JPG, PNG o WebP.';
-      } finally {
-        choosePhoto.disabled = false;
-        photoUpload.value = '';
-      }
-    });
 
     function rotate(nextPitch, nextYaw) {
       pitch = Math.max(-64, Math.min(24, nextPitch));
