@@ -481,6 +481,11 @@
     .portrait { margin: .28rem; padding: .56rem; transform: rotate(1.45deg); border: 1px solid #eddbc4; background: #fffdf4; box-shadow: 0 .5rem 1.3rem #69403733; }
     .portrait img { display: block; width: 100%; height: auto; }
     .portrait figcaption { padding: .45rem 0 .16rem; color: var(--wine); text-align: center; font-style: italic; }
+    .photo-controls { display: grid; justify-items: center; gap: .6rem; margin-top: 1rem; text-align: center; }
+    .photo-picker { color: var(--wine); background: #fff9ed; box-shadow: none; }
+    .photo-picker:hover { background: #f2decc; }
+    .photo-picker:disabled { cursor: wait; opacity: .65; }
+    .photo-status { margin: 0; color: #75535a; font: .85rem/1.45 var(--text); }
 
     .photo-space {
       position: relative;
@@ -586,15 +591,20 @@
         <p>Hilda, hoy quiero desearte un cumpleaños muy bonito y decirte algo que a veces se me pasa decirte. Siempre has sido como una hermanita para mí. Te quiero mucho y me alegra tenerte en mi vida.</p>
         <p>Gracias por las risas, por los ratitos que compartimos y por ser tú. Deseo que este año te traiga gente que te quiera bien, motivos para sonreír y tiempo para hacer las cosas que te gustan.</p>
         <p>Disfruta tu día, primita. Te mando un abrazo grande y quiero que sepas que siempre puedes contar conmigo.</p>
-        <p class="signature">Con todo mi cariño,<br><strong>Mich</strong></p>
+        <p class="signature">Con todo cariño,<br><strong>Samuel</strong></p>
       </article>
 
       <div class="memory">
         <figure class="portrait">
-          <img id="portrait" src="img/hilda.jpg" alt="Hilda y Mich juntos." hidden>
+          <img id="portrait" alt="Nuestra foto." hidden>
           <div class="photo-space" id="photo-space" aria-hidden="true"><span class="camera-mark"></span></div>
           <figcaption>Nuestra foto</figcaption>
         </figure>
+        <div class="photo-controls">
+          <input id="photo-upload" type="file" accept="image/*" aria-label="Elegir nuestra foto" hidden>
+          <button class="action photo-picker" id="choose-photo" type="button">Añadir foto</button>
+          <p class="photo-status" id="photo-status" role="status">La foto se guarda solo en este navegador.</p>
+        </div>
       </div>
     </div>
 
@@ -612,6 +622,10 @@
     const letter = document.getElementById('letter');
     const portrait = document.getElementById('portrait');
     const photoSpace = document.getElementById('photo-space');
+    const photoUpload = document.getElementById('photo-upload');
+    const choosePhoto = document.getElementById('choose-photo');
+    const photoStatus = document.getElementById('photo-status');
+    const photoStorageKey = 'birthday-hilda-photo-v1';
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const defaultPitch = -23;
     const defaultYaw = -24;
@@ -620,19 +634,80 @@
     let drag = null;
 
     function updatePortrait() {
-      const failed = portrait.complete && portrait.naturalWidth === 0;
-      if (failed && portrait.getAttribute('src') === 'img/hilda.jpg') {
-        portrait.src = 'img/image.png';
-        return;
-      }
       const loaded = portrait.complete && portrait.naturalWidth > 0;
       portrait.hidden = !loaded;
       photoSpace.hidden = loaded;
+      choosePhoto.textContent = loaded ? 'Cambiar foto' : 'Añadir foto';
     }
 
     portrait.addEventListener('load', updatePortrait);
     portrait.addEventListener('error', updatePortrait);
+    try {
+      const savedPhoto = localStorage.getItem(photoStorageKey);
+      if (savedPhoto?.startsWith('data:image/')) portrait.src = savedPhoto;
+    } catch {
+      // Choosing a photo still works when browser storage is unavailable.
+    }
     updatePortrait();
+
+    choosePhoto.addEventListener('click', () => photoUpload.click());
+
+    function preparePhoto(file) {
+      return new Promise((resolve, reject) => {
+        const image = new Image();
+        const objectUrl = URL.createObjectURL(file);
+        image.onload = () => {
+          try {
+            const scale = Math.min(1, 1200 / Math.max(image.naturalWidth, image.naturalHeight));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+            const context = canvas.getContext('2d');
+            if (!context) throw new Error('No se pudo preparar la foto.');
+            context.fillStyle = '#fffdf4';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', .86));
+          } catch (error) {
+            reject(error);
+          } finally {
+            URL.revokeObjectURL(objectUrl);
+          }
+        };
+        image.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('No se pudo abrir la imagen.'));
+        };
+        image.src = objectUrl;
+      });
+    }
+
+    photoUpload.addEventListener('change', async () => {
+      const file = photoUpload.files?.[0];
+      if (!file) return;
+      if (file.type && !file.type.startsWith('image/')) {
+        photoStatus.textContent = 'Elige una imagen JPG, PNG o WebP.';
+        photoUpload.value = '';
+        return;
+      }
+      choosePhoto.disabled = true;
+      photoStatus.textContent = 'Cargando tu foto…';
+      try {
+        const photo = await preparePhoto(file);
+        portrait.src = photo;
+        try {
+          localStorage.setItem(photoStorageKey, photo);
+          photoStatus.textContent = 'Foto guardada solo en este navegador.';
+        } catch {
+          photoStatus.textContent = 'La foto se muestra ahora, pero este navegador no pudo guardarla.';
+        }
+      } catch {
+        photoStatus.textContent = 'No pude abrir esa imagen. Prueba con JPG, PNG o WebP.';
+      } finally {
+        choosePhoto.disabled = false;
+        photoUpload.value = '';
+      }
+    });
 
     function rotate(nextPitch, nextYaw) {
       pitch = Math.max(-64, Math.min(24, nextPitch));
@@ -747,6 +822,5 @@
       }
     });
   </script>
-//primita
 </body>
 </html>
