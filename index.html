@@ -596,14 +596,14 @@
 
       <div class="memory">
         <figure class="portrait">
-          <img id="portrait" alt="Nuestra foto." hidden>
+          <img id="portrait" src="img/retrato.png" alt="Nuestra foto." hidden>
           <div class="photo-space" id="photo-space" aria-hidden="true"><span class="camera-mark"></span></div>
           <figcaption>Nuestra foto</figcaption>
         </figure>
         <div class="photo-controls">
           <input id="photo-upload" type="file" accept="image/*" aria-label="Elegir nuestra foto" hidden>
           <button class="action photo-picker" id="choose-photo" type="button">Añadir foto</button>
-          <p class="photo-status" id="photo-status" role="status">La foto se guarda solo en este navegador.</p>
+          <p class="photo-status" id="photo-status" role="status">Si cambias la foto, se guarda solo en este navegador.</p>
         </div>
       </div>
     </div>
@@ -625,7 +625,7 @@
     const photoUpload = document.getElementById('photo-upload');
     const choosePhoto = document.getElementById('choose-photo');
     const photoStatus = document.getElementById('photo-status');
-    const photoStorageKey = 'birthday-hilda-photo-v1';
+    const photoStorageKey = 'birthday-hilda-photo-retrato-v1';
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const defaultPitch = -23;
     const defaultYaw = -24;
